@@ -1,6 +1,6 @@
 # Status
 
-_Stand 2026-11-28._
+_Stand 2026-11-29._
 
 ## Was existiert
 
@@ -12,7 +12,9 @@ _Stand 2026-11-28._
     28 in allen drei Browsern. `onnxruntime-node` rechnet auch mit `npm ci --ignore-scripts` (offline aus dem Cache installiert, ein
     Vektor mit Norm 1). Das Bündel entsteht aus denselben Eingaben bitgleich. `npm test` mit `test/ci.test.mjs`: Image und Actions gepinnt,
     die Fassung im Image gleich der in `package.json`, ein falsches Archiv wird nicht ausgepackt, über vorhandene Daten keins.
-  - **Nicht geprüft:** der Lauf in GitHubs Container selbst (`--user 1001`, `openssl` im Image).
+  - **In der CI seit `0b3a305`** (2026-11-29; Release `ci-daten-2026-11-28` vorher auf Konrads Wort „Release und Push“ angelegt und über
+    seine öffentliche Adresse gegen die Prüfsumme geprüft): alle drei Browser grün, je `smoke` 24 von 24 und `smoke:mod` 28 von 28, rund
+    2¼ Minuten je Browser.
 - **Die Moderation läuft im Browser-Test jetzt auch unter WebKit** (2026-11-27, auf Konrads Wort „Ja, bauen“). `npm run smoke:mod` kommt über
   HTTPS mit einem Wegwerf-Zertifikat, das `smoke-mod/start.mjs` mit `openssl` erzeugt; `site/serve.mjs` bedient HTTPS nur, wenn Schlüssel
   und Zertifikat gesetzt sind. 28 von 28 in Chromium, Firefox und WebKit; vorher scheiterte unter WebKit jeder Test mit Anmeldung
