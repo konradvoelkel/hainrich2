@@ -1,9 +1,18 @@
 # Status
 
-_Stand 2026-11-27._
+_Stand 2026-11-28._
 
 ## Was existiert
 
+- **Smoke in der CI** (Plan D54, Konrad am 2026-11-28: „Ja, so bauen“): `.github/workflows/smoke.yml` baut die Site wie vor dem
+  Ausspielen und fährt `smoke` und `smoke:mod` in Chromium, Firefox und WebKit, im Image von Playwright 1.65.1 mit Node 26, per Digest
+  gepinnt. Die Eingaben kommen als Archiv aus dem Release `ci-daten-2026-11-28` (23,0 MB: Modell, `korpus-2026-11-15b`, Stand vom
+  28.11. mit 27 Beispielfragen), geprüft gegen `.github/ci-daten.json`. `site/build.mjs` prüft jetzt alle fünf Modelldateien.
+  - **Belegt lokal:** In ein leeres Verzeichnis nur aus dem Bündel gebaut (66 Seiten, 14 s), dann `smoke` 24 von 24 und `smoke:mod` 28 von
+    28 in allen drei Browsern. `onnxruntime-node` rechnet auch mit `npm ci --ignore-scripts` (offline aus dem Cache installiert, ein
+    Vektor mit Norm 1). Das Bündel entsteht aus denselben Eingaben bitgleich. `npm test` mit `test/ci.test.mjs`: Image und Actions gepinnt,
+    die Fassung im Image gleich der in `package.json`, ein falsches Archiv wird nicht ausgepackt, über vorhandene Daten keins.
+  - **Nicht geprüft:** der Lauf in GitHubs Container selbst (`--user 1001`, `openssl` im Image).
 - **Die Moderation läuft im Browser-Test jetzt auch unter WebKit** (2026-11-27, auf Konrads Wort „Ja, bauen“). `npm run smoke:mod` kommt über
   HTTPS mit einem Wegwerf-Zertifikat, das `smoke-mod/start.mjs` mit `openssl` erzeugt; `site/serve.mjs` bedient HTTPS nur, wenn Schlüssel
   und Zertifikat gesetzt sind. 28 von 28 in Chromium, Firefox und WebKit; vorher scheiterte unter WebKit jeder Test mit Anmeldung

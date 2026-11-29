@@ -21,6 +21,7 @@ import { ort } from '../lib/orte.js';
 import { KAPITEL, UNTERFOREN } from '../lib/forum.js';
 import { excerpt, foreignSource, forumPage, indexPage, kapitelPage, mailOf, MODERATION, notFoundPage, OG_CARD, publicQuestion, questionPage, robotsTxt, searchEntry, sitemap, textPage } from '../lib/site.js';
 import { quoteUrl } from '../lib/segment.js';
+import { MODEL_SHA } from './pruefsummen.mjs';
 
 const here = path.dirname(new URL(import.meta.url).pathname);
 const repo = path.dirname(here);
@@ -37,12 +38,7 @@ const { values: args } = parseArgs({ options: {
 if (!args.modell && !args.stand) throw new Error('--stand <datei> oder --modell <id> fehlt: die Antworten vom Server (site/stand-holen.sh) oder die eines Modells aus Phase 1.');
 if (args.modell && args.stand) throw new Error('--stand und --modell schließen sich aus: Der Stand vom Server bringt seine Antworten mit.');
 
-/** aus dem Messbericht, research/2026-11-04-browsermodell */
-const MODEL_SHA = {
-  'onnx/model_quantized.onnx': 'f37dfa6645b390114197d006274c4f330a71b12c973f55194f64a301aaef20d4',
-  'tokenizer.json': 'a7b955b5cb8d67f95542125b44e791248280deab367f8f4fa7da6eb4866a68f4', // gitleaks:allow, eine Prüfsumme
-};
-const MODEL_FILES = ['config.json', 'tokenizer_config.json', 'special_tokens_map.json', ...Object.keys(MODEL_SHA)];
+const MODEL_FILES = Object.keys(MODEL_SHA);
 const ROUND = 4;
 
 const env = Object.fromEntries(fs.readFileSync(path.join(here, 'site.env'), 'utf8').split('\n')
@@ -115,7 +111,7 @@ for (const font of fs.readdirSync(dep('katex/dist/fonts')).filter(f => f.endsWit
 for (const name of MODEL_FILES) {
   const from = path.join(MODEL_DIR, MODEL_ID, name);
   const sum = crypto.createHash('sha256').update(fs.readFileSync(from)).digest('hex');
-  if (MODEL_SHA[name] && MODEL_SHA[name] !== sum) throw new Error(`${name}: SHA-256 weicht vom Messbericht ab`);
+  if (MODEL_SHA[name] !== sum) throw new Error(`${name}: SHA-256 weicht ab, ${sum} statt ${MODEL_SHA[name]}`);
   copy(from, `models/${MODEL_ID}/${name}`);
 }
 

@@ -1,0 +1,71 @@
+name: Smoke
+
+# Bau und Browser-Tests (`npm run smoke`, `npm run smoke:mod`) bei jedem Push und Pull Request auf main, in Chromium, Firefox und
+# WebKit. Angelegt am 2026-11-28 (Plan D54). Die Unit-Tests stehen in tests.yml; der Pre-Push-Hook fährt nur die, denn dieser Job
+# braucht Netz und ein Daten-Bündel von 23 MB.
+#
+# Was der Bau braucht und nicht im Repo liegt (CLAUDE.md, „Was beißt“ 11), kommt als ein Archiv aus einem Release dieses Repos:
+# das Modell, der Korpus und der Stand der Beispielfragen vom Server. Adresse und SHA-256 stehen in .github/ci-daten.json,
+# tools/ci-daten-holen.mjs packt nur aus, was dazu passt. Ein neues Bündel macht tools/ci-buendel.mjs, das Release nur auf Konrads
+# Wort. Eine neue Beispielfrage in seeds/fragen.json braucht ein neues Bündel im selben Push, sonst bricht der Bau hier ab.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Kein Test ruft die echte API (CLAUDE.md, „Was beißt“ 6), also bekommt auch dieser Job kein Secret. Er liest nur.
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Smoke (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    # Lokal braucht ein Browser zusammen rund drei Minuten, der Bau eine.
+    timeout-minutes: 30
+    strategy:
+      # Ein roter Browser soll die anderen nicht abbrechen: Was nur WebKit sagt, will man neben dem sehen, was alle sagen.
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    # Playwrights eigenes Image, darin genau die Browser zu @playwright/test 1.65.1 samt Systempaketen, und Node 26 wie am VPS. So
+    # lädt der Job zur Laufzeit keinen Browser nach. Gepinnt per Digest des Index, aufgelöst am 2026-11-28 bei mcr.microsoft.com; der
+    # Tag ist nur für Menschen und muss zur Fassung in package.json passen (test/ci.test.mjs). `--user 1001` ist der Benutzer des
+    # Runners, dem der Arbeitsbaum gehört; als root verweigert Firefox ein HOME, das ihm nicht gehört. `--ipc=host`, weil Chromium
+    # mit den 64 MB Shared Memory eines Containers abstürzen kann.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --user 1001 --ipc=host
+    env:
+      SMOKE_BROWSER: ${{ matrix.browser }}
+    steps:
+      # Per Commit-SHA gepinnt wie in tests.yml.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      # --ignore-scripts wie in tests.yml. Der Bau rechnet die Vektoren der Fragen in Node; die CPU-Bibliothek von onnxruntime-node
+      # liegt im Paket, das Install-Skript holt nur die für CUDA.
+      - name: Abhängigkeiten nach package-lock.json
+        run: npm ci --ignore-scripts
+
+      - name: Daten-Bündel holen und prüfen
+        run: node tools/ci-daten-holen.mjs
+
+      # Wie am Laptop vor jedem Ausspielen. Ohne .env.local liegen Daten und gebaute Site unter .daten/ (lib/orte.js); einen alten
+      # Baum, gegen den der Smoke grün liefe, gibt es hier nicht.
+      - name: Site bauen
+        id: bau
+        run: node site/build.mjs --stand .daten/work/stand-vom-host.json --stimmen --fragen --release
+
+      - name: Smoke der Site
+        run: npm run smoke
+
+      # Auch wenn der Smoke der Site rot ist, solange der Bau stand: Die beiden prüfen verschiedene Dinge.
+      - name: Smoke der Moderation, über HTTPS
+        if: ${{ !cancelled() && steps.bau.outcome == 'success' }}
+        run: npm run smoke:mod

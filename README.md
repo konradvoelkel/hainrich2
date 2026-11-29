@@ -74,6 +74,11 @@ liegen, sagt eine gitignorte `.env.local` nach der Vorlage [`.env.example`](.env
 [`research/2026-11-04-browsermodell/`](research/2026-11-04-browsermodell/); woher alles Fremde kommt, steht in
 [`THIRD_PARTY_PROVENANCE.md`](THIRD_PARTY_PROVENANCE.md). Die Antworten liegen nicht im Repository.
 
+Die CI baut die Site trotzdem und fährt die Browser-Tests in Chromium, Firefox und WebKit
+([`.github/workflows/smoke.yml`](.github/workflows/smoke.yml)): Modell, Korpus und die Beispielfragen mit ihren Antworten kommen dort
+als ein Archiv aus einem Release dieses Repositorys, geprüft gegen die SHA-256 in [`.github/ci-daten.json`](.github/ci-daten.json).
+Alles darin liefert die Site ohnehin öffentlich aus.
+
 ## Sicherheit
 
 Hinweise bitte nicht als Issue, sondern wie in [`SECURITY.md`](SECURITY.md) beschrieben.

@@ -1,0 +1,14 @@
+{
+ "tag": "ci-daten-2026-11-28",
+ "datei": "hainrich2-ci-daten-2026-11-28.tar.gz",
+ "url": "https://github.com/konradvoelkel/hainrich2/releases/download/ci-daten-2026-11-28/hainrich2-ci-daten-2026-11-28.tar.gz",
+ "sha256": "18df6c93a4b2383acfe81b1e18700a5a2cc20e5e3266ecac1590b96fc3d48411",
+ "bytes": 22951894,
+ "inhalt": {
+  "modell": "e5s-16384",
+  "korpus": "korpus-2026-11-15b",
+  "korpusGelesen": "2026-11-15",
+  "stand": "2026-11-28",
+  "fragen": 27
+ }
+}

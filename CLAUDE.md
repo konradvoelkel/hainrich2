@@ -62,6 +62,19 @@ Firefox und WebKit:
 npm run smoke:mod
 ```
 
+Die CI baut und testet mit einem Daten-Bündel aus einem Release (Plan D54, `.github/workflows/smoke.yml`). Ein neues braucht es, wenn
+sich Beispielfragen, Korpus oder Modell ändern; eine neue Beispielfrage in `seeds/fragen.json` ohne neues Bündel bricht dort den Bau. Das
+Werkzeug schreibt `.github/ci-daten.json` und nennt den Befehl für das Release; das Release ist öffentlich, also nur auf Konrads Wort, und
+im selben Push wie die neue `ci-daten.json`:
+
+```bash
+site/stand-holen.sh
+```
+
+```bash
+node tools/ci-buendel.mjs
+```
+
 Ausliefern braucht die Zustimmung des Eigentümers, zuerst immer der Probelauf:
 
 ```bash

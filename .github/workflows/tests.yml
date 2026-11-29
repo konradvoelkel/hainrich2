@@ -7,9 +7,8 @@ name: Tests
 # nur private Repos, denn der Pull Request eines Forks liefe dort als root (Playbook §3.7, §5 Punkt 10).
 # Seitdem laufen sie auf GitHubs Runnern, und die Zeile für hainrich2 in `ci-server` ist zu entfernen.
 #
-# Der Smoke-Test (`npm run smoke`, Playwright) fehlt hier mit Absicht. Er läuft gegen die gebaute
-# Site, und die liegt samt Modellen und WASM außerhalb des Repos (CLAUDE.md, „Was beißt“ 11). In
-# die CI kann er erst, wenn es einen Schritt gibt, der Baum und Modelle holt und prüft.
+# Bau und Browser-Tests stehen seit dem 2026-11-28 in smoke.yml (Plan D54). Sie brauchen Netz und ein
+# Daten-Bündel; .githooks/pre-push fährt nur, was hier steht (test/hook.test.mjs).
 
 on:
   push:

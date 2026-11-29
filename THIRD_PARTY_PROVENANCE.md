@@ -2,6 +2,8 @@
 
 Nichts davon liegt in diesem Repository. Pakete kommen über `npm ci` nach `package-lock.json`, Modell und WASM liegen außerhalb
 (`models/` und `wasm/` sind gitignored) und werden beim Bau gegen ihre Prüfsumme geprüft. Die Website nennt die Lizenzen im Impressum.
+Für Bau und Browser-Tests in der CI liegen Modell, Korpus und der Stand der Beispielfragen als Archiv an einem Release dieses Repos,
+Adresse und SHA-256 in [`.github/ci-daten.json`](.github/ci-daten.json) (Plan D54); das Archiv nennt in `LIESMICH.txt` dieselben Lizenzen.
 
 ## Was die Website ausliefert
 
@@ -22,8 +24,8 @@ Nichts davon liegt in diesem Repository. Pakete kommen über `npm ci` nach `pack
 | [ONNX Runtime für Node](https://github.com/microsoft/onnxruntime) | 1.30.0 | MIT | npm `onnxruntime-node`, über Transformers.js: rechnet die Vektoren beim Bau und auf dem Server. Dorthin gehen nur die Dateien für die CPU (`tools/app-files.mjs`) |
 | [sharp](https://sharp.pixelplumbing.com/) | 0.35.5 | Apache 2.0 | npm `sharp` mit `@img/sharp-linux-x64`, eine Abhängigkeit von Transformers.js. Ohne sie startet die Bibliothek nicht; Bilder verarbeitet hier nichts |
 | [libvips](https://www.libvips.org/) | 8.18.7, aus `@img/sharp-libvips-linux-x64` 1.3.4 | LGPL 3.0 oder später | die Bibliothek hinter sharp: unverändert als fertige Binärdatei aus dem npm-Paket, dynamisch geladen. Welche weiteren Bibliotheken darin stecken, nennt `versions.json` im Paket |
-| [Playwright](https://playwright.dev/) | 1.65.1 | Apache 2.0 | Browser-Tests |
+| [Playwright](https://playwright.dev/) | 1.65.1 | Apache 2.0 | Browser-Tests. In der CI im Image `mcr.microsoft.com/playwright:v1.65.1-noble`, per Digest gepinnt (`.github/workflows/smoke.yml`), mit Chromium, Firefox und WebKit zu dieser Fassung |
 | [Inter](https://rsms.me/inter/) | lokal installiert | SIL Open Font License 1.1 | `tools/render_brand.py` setzt damit die Vorschaukarte `site/brand/og-card.png`; die Schrift selbst wird nicht ausgeliefert |
 
 Die Zitate auf der Site stammen aus dem Skript [„Einführung in Deep Learning“](https://eidl-skript-131e30.pages.cs.uni-duesseldorf.de/)
-von Konrad Völkel, CC BY-SA 4.0. Der Korpus daraus liegt nicht im Repository.
+von Konrad Völkel, CC BY-SA 4.0. Der Korpus daraus liegt nicht im Repository, für die CI aber im Archiv am Release.
