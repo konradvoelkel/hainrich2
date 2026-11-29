@@ -14,8 +14,9 @@ _Stand 2026-11-29._
   - **Belegt am lokalen Bau:** Jeder der drei Abbrüche einmal absichtlich ausgelöst. `smoke` 25 von 25 in Chromium, Firefox und WebKit
     (neu: Lizenztexte als UTF-8, und das Impressum verlinkt genau diese), `smoke:mod` 29 von 29, `npm test` 330 von 330. Gegen den Host
     ist der neue Test rot (404), wie erwartet.
-  - **Noch nicht am Host,** und das Release `ci-daten-2026-11-28` enthält die Lizenz des Modells nicht; ein neues Bündel ist gepackt,
-    aber nicht veröffentlicht.
+  - **Am Host seit dem 2026-11-29** (Konrad: „Ja mit release“), `47c2acc`, nur `site/deploy.sh`: die vier Dateien neu, das Impressum geändert,
+    alle als UTF-8 erreichbar, `smoke` gegen den Host 25 von 25. Das Release `ci-daten-2026-11-29` trägt die Modelllizenz, die CI lief
+    daraus grün in drei Browsern; das Release vom 28.11. bleibt liegen.
 - **Löschen unter „Meine Fragen“: Wettlauf behoben** (2026-11-29). Der zweite Lauf des Smoke in der CI (`079546b`) war in Chromium rot,
   `smoke:mod` 27 von 28: Nach Escape und gleich darauf Enter beantwortete das verspätete `close` der ersten Rückfrage auch die zweite mit
   „Behalten“, und „Löschen“ schickte danach nichts ab. Lokal traf es den Test in rund jedem dritten Lauf; der Code stand so seit dem
