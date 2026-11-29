@@ -82,6 +82,8 @@ function fromPhase1() {
 const { quelle, questions } = args.stand ? fromHost(args.stand) : fromPhase1();
 
 const staging = fs.mkdtempSync(`${args.ziel}.bau-`);
+/** Bricht der Bau ab, bleibt der alte Baum stehen und das halbe Arbeitsverzeichnis geht weg; nach dem Umbenennen gibt es keins mehr */
+process.on('exit', () => fs.rmSync(staging, { recursive: true, force: true }));
 const base = path.join(staging, env.SITE_BASE);
 const write = (name, content) => {
   const file = path.join(base, name);
@@ -92,7 +94,13 @@ const copy = (from, name) => {
   fs.mkdirSync(path.dirname(path.join(base, name)), { recursive: true });
   fs.copyFileSync(from, path.join(base, name));
 };
-const dep = (...p) => path.join(repo, 'node_modules', ...p);
+/** merkt sich jedes Paket, aus dem der Bau etwas nimmt: Jedes braucht unten einen Lizenztext im Baum */
+const geliefert = new Set();
+const dep = (...p) => {
+  const teile = p[0].split('/');
+  geliefert.add(teile.slice(0, teile[0].startsWith('@') ? 2 : 1).join('/'));
+  return path.join(repo, 'node_modules', ...p);
+};
 
 for (const name of ['style.css', 'app.js', 'fragen.js', 'stimmen.js', 'zitate.js', 'sicher.js', 'such-worker.js']) copy(path.join(here, name), name);
 for (const name of ['logo.svg', 'favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'muster.svg', MODERATION.bild, OG_CARD.file]) copy(path.join(here, 'brand', name), name);
@@ -107,12 +115,46 @@ copy(dep('katex/dist/katex.min.css'), 'katex/katex.min.css');
 copy(dep('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2'), 'schrift/bricolage-grotesque.woff2');
 copy(dep('@fontsource-variable/bricolage-grotesque/LICENSE'), 'schrift/OFL.txt');
 for (const font of fs.readdirSync(dep('katex/dist/fonts')).filter(f => f.endsWith('.woff2'))) copy(dep('katex/dist/fonts', font), `katex/fonts/${font}`);
+/**
+ * Der Lizenztext neben jedem Fremdteil, denn MIT und Apache 2.0 verlangen ihn bei jeder Kopie (2026-11-29). Wo das Paket keinen
+ * mitbringt, liegt er unter site/lizenzen/ mit seiner Herkunft im Kopf. DOMPurify trägt ihn im Kopf der Datei, die Schrift als OFL.txt.
+ */
+copy(dep('@huggingface/transformers/LICENSE'), 'transformers.min.js.LICENSE.txt');
+copy(dep('katex/LICENSE'), 'katex/LICENSE.txt');
+copy(path.join(here, 'lizenzen/onnxruntime.txt'), 'wasm/LICENSE.txt');
 
 for (const name of MODEL_FILES) {
   const from = path.join(MODEL_DIR, MODEL_ID, name);
   const sum = crypto.createHash('sha256').update(fs.readFileSync(from)).digest('hex');
   if (MODEL_SHA[name] !== sum) throw new Error(`${name}: SHA-256 weicht ab, ${sum} statt ${MODEL_SHA[name]}`);
   copy(from, `models/${MODEL_ID}/${name}`);
+}
+/** ein neues Modell bricht hier ab, bis seine Lizenz unter site/lizenzen/ steht */
+copy(path.join(here, 'lizenzen', `${MODEL_ID}.txt`), `models/${MODEL_ID}/LICENSE.txt`);
+
+/**
+ * Wo der Lizenztext jedes ausgelieferten Pakets im Baum liegt. Ein neues Paket ohne Eintrag bricht den Bau ab, ebenso ein Eintrag, dessen
+ * Datei nach keiner Lizenz aussieht. ONNX Runtime bringt keine Lizenzdatei mit; die Urheberzeile in site/lizenzen/onnxruntime.txt stammt
+ * aus dem Kopf seiner eigenen Bundles, also muss der Text mitziehen, wenn die Fassung wechselt.
+ */
+const LIZENZTEXT = {
+  '@huggingface/transformers': 'transformers.min.js.LICENSE.txt',
+  dompurify: 'purify.js',
+  'onnxruntime-web': 'wasm/LICENSE.txt',
+  katex: 'katex/LICENSE.txt',
+  '@fontsource-variable/bricolage-grotesque': 'schrift/OFL.txt',
+};
+for (const paket of geliefert) {
+  const datei = LIZENZTEXT[paket] && path.join(base, LIZENZTEXT[paket]);
+  if (!datei || !fs.existsSync(datei)) throw new Error(`${paket}: ausgeliefert, aber ohne Lizenztext im Baum (LIZENZTEXT in site/build.mjs)`);
+  if (!/Permission is hereby granted|Apache License|SIL OPEN FONT LICENSE|@license/.test(fs.readFileSync(datei, 'utf8').slice(0, 20_000))) {
+    throw new Error(`${LIZENZTEXT[paket]}: sieht nicht nach einem Lizenztext aus (${paket})`);
+  }
+}
+const ortKopf = fs.readFileSync(dep('onnxruntime-web/dist/ort.js'), 'utf8').slice(0, 400).match(/^ \* (ONNX Runtime Web v\S+|Copyright .+)$/gm);
+if (ortKopf?.length !== 2) throw new Error('onnxruntime-web/dist/ort.js: der Kopf mit Fassung und Urheberzeile hat sich geändert');
+for (const zeile of ortKopf.map(z => z.slice(3))) {
+  if (!fs.readFileSync(path.join(base, 'wasm/LICENSE.txt'), 'utf8').includes(zeile)) throw new Error(`site/lizenzen/onnxruntime.txt: „${zeile}“ aus dem Kopf von onnxruntime-web fehlt`);
 }
 
 const embedder = await createEmbedder();
@@ -150,7 +192,7 @@ async function precompress(file) {
 const assets = walk(base).filter(f => COMPRESS.test(f));
 const sizes = await Promise.all(assets.map(async f => [path.relative(base, f), await precompress(f)]));
 const firstClick = /^(such-worker|search|rank|model|transformers\.min)\.js$|^wasm\/|^models\/|^daten\//;
-const loadBytes = sizes.filter(([name]) => firstClick.test(name)).reduce((a, [, n]) => a + n, 0);
+const loadBytes = sizes.filter(([name]) => firstClick.test(name) && !name.endsWith('LICENSE.txt')).reduce((a, [, n]) => a + n, 0);
 
 const site = {
   origin: env.SITE_ORIGIN,

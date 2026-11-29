@@ -61,6 +61,8 @@ const lege = (from, name) => {
   fs.copyFileSync(from, path.join(staging, name));
 };
 for (const name of Object.keys(MODEL_SHA)) lege(path.join(modell, name), `models/trim/${MODEL_ID}/${name}`);
+/** Auch diese Kopie des Modells trägt seine Lizenz (MIT); der Bau nimmt sie aus site/lizenzen/, nicht von hier */
+lege(path.join(repo, 'site/lizenzen', `${MODEL_ID}.txt`), `models/trim/${MODEL_ID}/LICENSE.txt`);
 for (const name of ['corpus.json', 'vectors.json']) lege(path.join(korpus, name), `work/korpus-aktuell/${name}`);
 lege(args.stand, 'work/stand-vom-host.json');
 fs.writeFileSync(path.join(staging, 'LIESMICH.txt'), `Eingaben für Bau und Browser-Tests von hAInrich2 in der CI (.github/workflows/smoke.yml).
@@ -69,6 +71,7 @@ Kein Release der Software. Alles hier liefert https://hai.konradvoelkel.com/eidl
 models/trim/${MODEL_ID}/
   multilingual-e5-small (https://huggingface.co/intfloat/multilingual-e5-small), MIT-Lizenz,
   das Vokabular auf 16.384 Tokens geschnitten (research/2026-11-04-browsermodell im Repo).
+  Die Lizenztexte mit Herkunft stehen in LICENSE.txt daneben.
 
 work/korpus-aktuell/
   ${passages.length} Passagen aus dem Skript „Einführung in Deep Learning“ von Konrad Völkel, CC BY-SA 4.0,

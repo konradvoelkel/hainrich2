@@ -1,14 +1,14 @@
 {
- "tag": "ci-daten-2026-11-28",
- "datei": "hainrich2-ci-daten-2026-11-28.tar.gz",
- "url": "https://github.com/konradvoelkel/hainrich2/releases/download/ci-daten-2026-11-28/hainrich2-ci-daten-2026-11-28.tar.gz",
- "sha256": "18df6c93a4b2383acfe81b1e18700a5a2cc20e5e3266ecac1590b96fc3d48411",
- "bytes": 22951894,
+ "tag": "ci-daten-2026-11-29",
+ "datei": "hainrich2-ci-daten-2026-11-29.tar.gz",
+ "url": "https://github.com/konradvoelkel/hainrich2/releases/download/ci-daten-2026-11-29/hainrich2-ci-daten-2026-11-29.tar.gz",
+ "sha256": "ec3a3a568ff7a72e24a013eb2fd765be6b69d972e0a070d349eeaef342ea86d7",
+ "bytes": 22952442,
  "inhalt": {
   "modell": "e5s-16384",
   "korpus": "korpus-2026-11-15b",
   "korpusGelesen": "2026-11-15",
-  "stand": "2026-11-28",
+  "stand": "2026-11-29",
   "fragen": 27
  }
 }

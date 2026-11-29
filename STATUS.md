@@ -4,6 +4,18 @@ _Stand 2026-11-29._
 
 ## Was existiert
 
+- **Lizenztexte neben den Fremdteilen** (2026-11-29, Konrad: „Lizenztext zuerst“). MIT und Apache 2.0 verlangen den Text bei jeder Kopie.
+  Am Host lag er bisher nur bei der Schrift und im Kopf von `purify.js`. Jetzt legt der Bau ihn neben das Modell, die ONNX Runtime,
+  KaTeX und Transformers.js. Wo das Paket keinen mitbringt (Modell, ONNX Runtime), steht er unter `site/lizenzen/`, mit der Herkunft im
+  Kopf (`THIRD_PARTY_PROVENANCE.md`). Das Impressum verlinkt alle fünf, der Link auf das verschwundene Repo von ONNX Runtime zeigt
+  jetzt auf `onnxruntime.ai`. Der Bau bricht ab, wenn ein ausgeliefertes Paket keinen Lizenztext hat, wenn der Text von ONNX Runtime
+  nicht zur installierten Fassung passt oder wenn ein neues Modell keine Lizenz hat. Ein abgebrochener Bau räumt sein
+  Arbeitsverzeichnis jetzt weg. `serve.mjs` schickt `.txt` als UTF-8 wie Caddy. Das CI-Bündel legt die Lizenz des Modells künftig bei.
+  - **Belegt am lokalen Bau:** Jeder der drei Abbrüche einmal absichtlich ausgelöst. `smoke` 25 von 25 in Chromium, Firefox und WebKit
+    (neu: Lizenztexte als UTF-8, und das Impressum verlinkt genau diese), `smoke:mod` 29 von 29, `npm test` 330 von 330. Gegen den Host
+    ist der neue Test rot (404), wie erwartet.
+  - **Noch nicht am Host,** und das Release `ci-daten-2026-11-28` enthält die Lizenz des Modells nicht; ein neues Bündel ist gepackt,
+    aber nicht veröffentlicht.
 - **Löschen unter „Meine Fragen“: Wettlauf behoben** (2026-11-29). Der zweite Lauf des Smoke in der CI (`079546b`) war in Chromium rot,
   `smoke:mod` 27 von 28: Nach Escape und gleich darauf Enter beantwortete das verspätete `close` der ersten Rückfrage auch die zweite mit
   „Behalten“, und „Löschen“ schickte danach nichts ab. Lokal traf es den Test in rund jedem dritten Lauf; der Code stand so seit dem

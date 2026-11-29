@@ -202,6 +202,29 @@ test('die Überschriften stehen in der eigenen Schrift, geladen vom eigenen Host
   expect(seen.problems).toEqual([]);
 });
 
+/** MIT und Apache 2.0 verlangen den Lizenztext bei jeder Kopie (2026-11-29), auch beim Modell; als UTF-8 wie bei Caddy, sonst zerfallen die Umlaute im Kopf */
+test('neben jedem Fremdteil liegt sein Lizenztext', async ({ page }) => {
+  const lizenzen = {
+    '/eidl/models/e5s-16384/LICENSE.txt': ['für hAInrich2', 'Copyright (c) Microsoft Corporation', 'Copyright (c) Facebook, Inc. and its affiliates.'],
+    '/eidl/wasm/LICENSE.txt': ['onnxruntime-web', 'Copyright (c) Microsoft Corporation'],
+    '/eidl/katex/LICENSE.txt': ['Copyright (c) 2013-2020 Khan Academy and other contributors'],
+    '/eidl/transformers.min.js.LICENSE.txt': ['Apache License', 'Version 2.0, January 2004'],
+    '/eidl/schrift/OFL.txt': ['SIL OPEN FONT LICENSE'],
+  };
+  for (const [url, saetze] of Object.entries(lizenzen)) {
+    const antwort = await page.request.get(url);
+    expect(antwort.status(), url).toBe(200);
+    expect(antwort.headers()['content-type'], url).toBe('text/plain; charset=utf-8');
+    const text = await antwort.text();
+    for (const satz of saetze) expect(text, url).toContain(satz);
+    if (saetze[0] !== 'Apache License' && !url.endsWith('OFL.txt')) expect(text, url).toContain('Permission is hereby granted, free of charge');
+  }
+  /** und das Impressum verlinkt genau diese Texte, sonst findet sie niemand */
+  await page.goto('/eidl/impressum/');
+  const verlinkt = await page.locator('main a[href$=".txt"]').evaluateAll(as => as.map(a => new URL(a.href).pathname));
+  expect(verlinkt.sort()).toEqual(Object.keys(lizenzen).sort());
+});
+
 /** E19 (site/sicher.js): Wo der Browser Trusted Types kennt, nimmt die Seite kein HTML als Zeichenkette an. Dass die Suche dabei läuft, zeigt der Test davor */
 test('Trusted Types: rohes HTML wird abgewiesen, wo der Browser sie kennt', async ({ page, browserName }) => {
   await page.goto('/eidl/');
