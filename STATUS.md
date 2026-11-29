@@ -4,6 +4,15 @@ _Stand 2026-11-29._
 
 ## Was existiert
 
+- **Löschen unter „Meine Fragen“: Wettlauf behoben** (2026-11-29). Der zweite Lauf des Smoke in der CI (`079546b`) war in Chromium rot,
+  `smoke:mod` 27 von 28: Nach Escape und gleich darauf Enter beantwortete das verspätete `close` der ersten Rückfrage auch die zweite mit
+  „Behalten“, und „Löschen“ schickte danach nichts ab. Lokal traf es den Test in rund jedem dritten Lauf; der Code stand so seit dem
+  23.11. am Host. `site/fragen.js` hat jetzt einen Hörer für den Dialog, der `close` nur gelten lässt, solange er zu ist, und eine neue
+  Rückfrage beantwortet zuerst die alte. Ein neuer Browser-Test erzwingt die Reihenfolge, gegen den alten Code rot (3 von 3).
+  - **Belegt am lokalen Bau:** beide Lösch-Tests 54 von 54 in drei Blöcken; `smoke` 24 von 24 und `smoke:mod` 29 von 29 in Chromium,
+    Firefox und WebKit; `npm test` 330 von 330. Mehr als 20 Wiederholungen gegen einen Server scheitern an der Bremse für Fragen je Adresse
+    (20 je Stunde), nicht am Code.
+  - **Am Host noch der alte Code,** bis `site/deploy.sh` läuft; `fragen.js` ist eine statische Datei, die App bleibt.
 - **Smoke in der CI** (Plan D54, Konrad am 2026-11-28: „Ja, so bauen“): `.github/workflows/smoke.yml` baut die Site wie vor dem
   Ausspielen und fährt `smoke` und `smoke:mod` in Chromium, Firefox und WebKit, im Image von Playwright 1.65.1 mit Node 26, per Digest
   gepinnt. Die Eingaben kommen als Archiv aus dem Release `ci-daten-2026-11-28` (23,0 MB: Modell, `korpus-2026-11-15b`, Stand vom

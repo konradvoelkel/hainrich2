@@ -143,13 +143,26 @@ function vergiss(id) {
 /**
  * Die Rückfrage vor dem Löschen. Bei `confirm()` stand die Tastatur auf OK, Enter löschte also; hier steht sie auf „Behalten“, und Escape
  * behält auch (research/2026-11-21-modern-web-guidance, HTML b23). Nach dem Schließen gibt der Browser den Fokus an den Knopf zurück.
+ *
+ * `close` kommt als eigene Aufgabe nach dem Schließen. Öffnet die Tastatur die Rückfrage schneller wieder (Escape, gleich darauf Enter),
+ * trifft das `close` vom ersten Mal die zweite, schon offene: Mit einem Hörer je Rückfrage hieß das „Behalten“, und „Löschen“ tat danach
+ * nichts (2026-11-29). Deshalb gilt ein `close` nur, solange der Dialog zu ist, und eine neue Rückfrage beantwortet zuerst die alte mit
+ * dem, was dort gewählt war.
  */
 const rueckfrage = document.getElementById('loeschen');
+let antworte = null;
+rueckfrage.addEventListener('close', () => {
+  if (rueckfrage.open) return;
+  const fertig = antworte;
+  antworte = null;
+  fertig?.(rueckfrage.returnValue === 'loeschen');
+});
 function sollLoeschen(eintrag) {
+  antworte?.(rueckfrage.returnValue === 'loeschen');
   rueckfrage.querySelector('#loeschen-frage').textContent = document.getElementById(`meine-${eintrag.id}`)?.textContent ?? eintrag.text ?? '';
   rueckfrage.returnValue = '';
   return new Promise(resolve => {
-    rueckfrage.addEventListener('close', () => resolve(rueckfrage.returnValue === 'loeschen'), { once: true });
+    antworte = resolve;
     rueckfrage.showModal();
   });
 }

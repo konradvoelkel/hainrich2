@@ -272,6 +272,34 @@ test('Ohne Einwilligung wartet die Frage, und löschen lässt sie sich selbst', 
   expect(problems).toEqual([]);
 });
 
+/**
+ * `close` kommt als eigene Aufgabe nach dem Schließen. Öffnete die Tastatur die Rückfrage schneller wieder (Escape, gleich darauf Enter),
+ * beantwortete das verspätete `close` vom ersten Mal auch die zweite mit „Behalten“, und „Löschen“ tat danach nichts (CI am 2026-11-29,
+ * in Chromium jeder dritte bis vierte Lauf). Hier kommt das Schließen und das neue Öffnen in derselben Aufgabe, also jedes Mal.
+ */
+test('öffnet die Rückfrage wieder, bevor das alte `close` kam, löscht „Löschen“ trotzdem', async ({ page }) => {
+  const problems = watch(page);
+  await enterCode(page);
+  await page.fill('#fragetext', 'Eine Frage, die schnell gelöscht wird, zum Thema Tensoren?');
+  await page.check('#zustimmung');
+  await page.click('#frage button.haupt');
+  await expect(page.locator('.meine-frage .meta')).toContainText('Wartet auf die Moderation');
+  const loeschen = page.locator('.meine-frage button:has-text("Frage löschen")');
+  const rueckfrage = page.getByRole('dialog', { name: 'Diese Frage löschen?' });
+  await loeschen.click();
+  await expect(rueckfrage).toBeVisible();
+  const gesendet = page.waitForRequest(r => r.url().endsWith('/eidl/api/loeschen'), { timeout: 10_000 });
+  await page.evaluate(() => {
+    document.getElementById('loeschen').close();
+    document.querySelector('.meine-frage button[data-rolle="loeschen"]').click();
+  });
+  await expect(rueckfrage).toBeVisible();
+  await rueckfrage.getByRole('button', { name: 'Löschen', exact: true }).click();
+  await gesendet;
+  await expect(page.locator('#meine')).toBeHidden();
+  expect(problems).toEqual([]);
+});
+
 test('Der Checker sperrt im Browser sichtbar', async ({ page }) => {
   const problems = watch(page);
   await enterCode(page);
