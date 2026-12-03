@@ -4,12 +4,14 @@
   --marke: oklch(0.52 0.12 295);
   --flaeche: oklch(0.95 0.03 295);
   --grund: oklch(0.985 0.004 295);
-  --karte: #fff;
+  --karte: oklch(0.995 0.003 295);
   --tinte: oklch(0.25 0.015 295);
   --leise: oklch(0.46 0.02 295);
   --linie: oklch(0.88 0.012 295);
   /* Rand von Eingabefeldern: mindestens 3:1 gegen Karte und Grund (WCAG 1.4.11), hier 3,7 und 3,5; --linie hat 1,4 (MWG-Prüfung vom 21.11., CSS B10) */
   --feldrand: oklch(0.62 0.02 295);
+  --fehler-grund: oklch(0.94 0.04 25);
+  --fehler: oklch(0.42 0.14 25);
   --offen-grund: oklch(0.94 0.05 85);
   --offen: oklch(0.42 0.09 70);
   --gut-grund: oklch(0.94 0.05 150);
@@ -27,6 +29,8 @@
     --leise: oklch(0.74 0.02 295);
     --linie: oklch(0.36 0.02 295);
     --feldrand: oklch(0.58 0.02 295); /* 3,8 gegen Karte, 4,2 gegen Grund */
+    --fehler-grund: oklch(0.33 0.07 25);
+    --fehler: oklch(0.86 0.09 25);
     --offen-grund: oklch(0.33 0.06 75);
     --offen: oklch(0.86 0.1 85);
     --gut-grund: oklch(0.33 0.06 150);
@@ -59,7 +63,7 @@ main, .kopf, .fuss { max-width: 46rem; margin: 0 auto; padding: 0 1rem; }
 .marke { color: var(--marke); font-size: 1.25rem; font-weight: 700; text-decoration: none; }
 
 h1 { font-size: 1.45rem; line-height: 1.3; margin: .2rem 0 .6rem; }
-h2 { font-size: 1.05rem; line-height: 1.35; margin: 1.4rem 0 .4rem; }
+h2 { font-size: 1.2rem; line-height: 1.35; margin: 1.4rem 0 .4rem; }
 
 .meta { display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: center; margin: .15rem 0; color: var(--leise); font-size: .9rem; }
 .pfad { margin: 0 0 .8rem; font-size: .95rem; }
@@ -131,7 +135,7 @@ pre { overflow-x: auto; }
 .autor img, .avatar { width: 3.5rem; height: 3.5rem; }
 .gesicht { border-radius: 50%; }
 .person { display: flex; flex-direction: inherit; align-items: center; gap: inherit; }
-.rolle { padding: .02rem .3rem; font-size: .72rem; overflow-wrap: normal; }
+.rolle { padding: .02rem .3rem; font-size: .8rem; overflow-wrap: normal; }
 /* von wem eine Beispielfrage ist: neben „Frage“, am Telefon in derselben Zeile */
 .von { color: var(--leise); font-size: .8rem; }
 .avatar { display: grid; place-items: center; border-radius: 50%; background: var(--karte); color: var(--marke); font-size: 1.6rem; font-weight: 700; }
@@ -192,8 +196,12 @@ dialog .formular { margin: 0; }
 .blaettern .knopf { justify-self: start; }
 .blaettern .knopf[rel="next"] { justify-self: end; border-color: var(--marke); background: var(--marke); color: var(--grund); }
 .knopf { padding: .5rem .8rem; border: 1px solid var(--linie); border-radius: .4rem; background: var(--karte); color: var(--tinte); text-decoration: none; white-space: nowrap; }
-.fehler, .gemeldet { margin: .6rem 0; padding: .5rem .7rem; border-radius: .4rem; }
-.fehler { background: var(--offen-grund); color: var(--offen); }
+.fehler, .gemeldet, .hinweis-offen { margin: .6rem 0; padding: .5rem .7rem; border-radius: .4rem; }
+/* Bernstein: offen oder zur Kenntnis, kein Fehler (kein Wort davor) */
+.hinweis-offen { background: var(--offen-grund); color: var(--offen); }
+.fehler { background: var(--fehler-grund); color: var(--fehler); }
+/* Das Wort steht vor dem Text, damit die Bedeutung nicht nur an der Farbe hängt (Rot und Bernstein liegen in der Helligkeit nah beieinander); Vorleseprogramme lesen es mit */
+.fehler:not(:empty)::before { content: "Fehler: "; font-weight: 700; }
 /* Meldungen, die ein Skript füllt, stehen leer bereit: Eine Live-Region, die erst eingeblendet wird, liest nicht jedes Vorleseprogramm vor */
 .fehler:empty { margin: 0; padding: 0; }
 .gemeldet { background: var(--gut-grund); color: var(--gut); }
@@ -228,12 +236,13 @@ dialog .formular { margin: 0; }
 .stimme { display: flex; flex-direction: column; align-items: center; gap: 0; min-width: 2.2rem; font-variant-numeric: tabular-nums; }
 .autor .stimme { margin-top: .3rem; }
 .punkte { font-weight: 700; color: var(--tinte); font-size: .95rem; }
-.pfeil { padding: .2rem .5rem; border: 0; background: none; color: var(--leise); font: inherit; line-height: 1; cursor: pointer; border-radius: .3rem; }
+.pfeil { padding: .3rem .5rem; border: 0; background: none; color: var(--leise); font: inherit; line-height: 1; cursor: pointer; border-radius: .3rem; }
 .pfeil[hidden] { display: none; }
 .pfeil:hover { background: var(--flaeche); color: var(--marke); }
 /* Gedrückt zeigt Fläche und Umriss, nicht nur die Farbe; der Umriss bleibt auch im Kontrastmodus (research/2026-11-21-modern-web-guidance, CSS B11) */
 .pfeil[aria-pressed="true"] { color: var(--marke); background: var(--flaeche); outline: 1px solid currentColor; outline-offset: -1px; }
 .pfeil:focus-visible { outline: 2px solid var(--marke); outline-offset: 1px; }
+.knopf:focus-visible, .mod button:focus-visible, .formular button:focus-visible { outline: 2px solid var(--marke); outline-offset: 2px; }
 .thema { display: flex; gap: .6rem; align-items: flex-start; }
 .thema > div:last-child { min-width: 0; }
 @media (max-width: 34rem) {
@@ -287,6 +296,10 @@ dialog .formular { margin: 0; }
 :where(body:not(.mod)) .knopf.fragen:active { translate: .2rem .2rem; box-shadow: none; }
 .textmarker { padding-inline: .12em; background: linear-gradient(transparent 56%, color-mix(in oklch, var(--marke) 30%, transparent) 56% 94%, transparent 94%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .vorschau { background: repeating-linear-gradient(-45deg, var(--offen-grund) 0 1rem, color-mix(in oklch, var(--offen-grund) 90%, var(--offen)) 1rem 2rem); font-weight: 600; }
+/* Im Dunkeln liegt leise-Text auf der Linie nur bei Deckkraft .14 unter 4,5:1 (3,99); bei .10 sind es 4,6 */
+@media screen and (prefers-color-scheme: dark) {
+  body:not(.mod)::before { opacity: .1; }
+}
 @media (prefers-reduced-motion: reduce) {
   :where(body:not(.mod)) .knopf.fragen { transition: none; }
 }
