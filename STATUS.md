@@ -1,9 +1,25 @@
 # Status
 
-_Stand 2026-11-29._
+_Stand 2026-12-03._
 
 ## Was existiert
 
+- **Design-Durchsicht: Fehlerton, Größenstaffel, Fokus, Kontrast** (2026-12-03, aus dem CSS gelesen, Konrad: „ja“ je Punkt). Nur `site/style.css`
+  und zwei Klassen in `lib/`:
+  - `h2` 1.2rem (vorher 1.05rem, kleiner als der Fließtext). Fehler haben eigene Farben (`--fehler`, `--fehler-grund`, Rot Hue 25) und
+    per CSS das Wort „Fehler:“ davor (`.fehler:not(:empty)::before`, damit auch die per Skript gefüllten Meldungen es tragen). Zwei
+    Hinweise, die keine Fehler sind, haben die Klasse `.hinweis-offen` (Bernstein, ohne Wort): die Zeile „Darin: … Anfragen ohne Antwort“
+    in `lib/mod-pages.js` und der Hinweis in `<noscript>` in `lib/site.js`.
+  - Fokusrahmen (2px `marke`) für `.knopf` und die Knöpfe in Moderation und Formularen; Abstimm-Pfeile am Desktop mit Polster .3rem
+    (rund 29 px hoch statt knapp unter 24); Rolle 0.8rem (vorher 0.72rem); `--karte` ist `oklch(0.995 0.003 295)` statt `#fff`.
+  - Das Höhenlinien-Muster hat im Dunkeln Deckkraft .10 statt .14: Gerechnet in OKLCH für den schlechtesten Fall (Text voll auf einer Linie)
+    kam `--leise` dort nur auf 3,99:1, jetzt auf 4,6:1; hell 6,1:1.
+  - **Belegt:** `test/site.test.mjs` 54 von 54 (nach `npm ci`), `site` und `fragen` und `zahlen` und `mod` zusammen 171 von 171 vor den
+    letzten beiden Änderungen. Am Host ist `site/deploy.sh` mit dem neuen `style.css` durchgelaufen (Konrad, 2026-12-03).
+  - **Nicht belegt:** Keine der neuen Farben, Größen und Rahmen ist im Browser angesehen, nicht in Hell, nicht in Dunkel. `smoke`,
+    `smoke:mod` und `site/deploy-app.sh` sind noch nicht gelaufen; ohne `deploy-app.sh` trägt die Moderation am Host noch die alte
+    Klasse bei „Darin: …“. `test/mod.test.mjs` wurde in der Cloud-Sitzung wegen Speicher mit SIGKILL beendet, auch ohne die Änderung.
+    Die Rot-Werte für `--fehler` sind geschätzt, nur der Kontrast des Musters ist gerechnet.
 - **Lizenztexte neben den Fremdteilen** (2026-11-29, Konrad: „Lizenztext zuerst“). MIT und Apache 2.0 verlangen den Text bei jeder Kopie.
   Am Host lag er bisher nur bei der Schrift und im Kopf von `purify.js`. Jetzt legt der Bau ihn neben das Modell, die ONNX Runtime,
   KaTeX und Transformers.js. Wo das Paket keinen mitbringt (Modell, ONNX Runtime), steht er unter `site/lizenzen/`, mit der Herkunft im
