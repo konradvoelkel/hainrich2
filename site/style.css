@@ -10,6 +10,8 @@
   --linie: oklch(0.88 0.012 295);
   /* Rand von Eingabefeldern: mindestens 3:1 gegen Karte und Grund (WCAG 1.4.11), hier 3,7 und 3,5; --linie hat 1,4 (MWG-Prüfung vom 21.11., CSS B10) */
   --feldrand: oklch(0.62 0.02 295);
+  --fehler-grund: oklch(0.94 0.04 25);
+  --fehler: oklch(0.42 0.14 25);
   --offen-grund: oklch(0.94 0.05 85);
   --offen: oklch(0.42 0.09 70);
   --gut-grund: oklch(0.94 0.05 150);
@@ -27,6 +29,8 @@
     --leise: oklch(0.74 0.02 295);
     --linie: oklch(0.36 0.02 295);
     --feldrand: oklch(0.58 0.02 295); /* 3,8 gegen Karte, 4,2 gegen Grund */
+    --fehler-grund: oklch(0.33 0.07 25);
+    --fehler: oklch(0.86 0.09 25);
     --offen-grund: oklch(0.33 0.06 75);
     --offen: oklch(0.86 0.1 85);
     --gut-grund: oklch(0.33 0.06 150);
@@ -59,7 +63,7 @@ main, .kopf, .fuss { max-width: 46rem; margin: 0 auto; padding: 0 1rem; }
 .marke { color: var(--marke); font-size: 1.25rem; font-weight: 700; text-decoration: none; }
 
 h1 { font-size: 1.45rem; line-height: 1.3; margin: .2rem 0 .6rem; }
-h2 { font-size: 1.05rem; line-height: 1.35; margin: 1.4rem 0 .4rem; }
+h2 { font-size: 1.2rem; line-height: 1.35; margin: 1.4rem 0 .4rem; }
 
 .meta { display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: center; margin: .15rem 0; color: var(--leise); font-size: .9rem; }
 .pfad { margin: 0 0 .8rem; font-size: .95rem; }
@@ -193,7 +197,7 @@ dialog .formular { margin: 0; }
 .blaettern .knopf[rel="next"] { justify-self: end; border-color: var(--marke); background: var(--marke); color: var(--grund); }
 .knopf { padding: .5rem .8rem; border: 1px solid var(--linie); border-radius: .4rem; background: var(--karte); color: var(--tinte); text-decoration: none; white-space: nowrap; }
 .fehler, .gemeldet { margin: .6rem 0; padding: .5rem .7rem; border-radius: .4rem; }
-.fehler { background: var(--offen-grund); color: var(--offen); }
+.fehler { background: var(--fehler-grund); color: var(--fehler); }
 /* Meldungen, die ein Skript füllt, stehen leer bereit: Eine Live-Region, die erst eingeblendet wird, liest nicht jedes Vorleseprogramm vor */
 .fehler:empty { margin: 0; padding: 0; }
 .gemeldet { background: var(--gut-grund); color: var(--gut); }
