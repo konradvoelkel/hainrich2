@@ -236,12 +236,13 @@ dialog .formular { margin: 0; }
 .stimme { display: flex; flex-direction: column; align-items: center; gap: 0; min-width: 2.2rem; font-variant-numeric: tabular-nums; }
 .autor .stimme { margin-top: .3rem; }
 .punkte { font-weight: 700; color: var(--tinte); font-size: .95rem; }
-.pfeil { padding: .2rem .5rem; border: 0; background: none; color: var(--leise); font: inherit; line-height: 1; cursor: pointer; border-radius: .3rem; }
+.pfeil { padding: .3rem .5rem; border: 0; background: none; color: var(--leise); font: inherit; line-height: 1; cursor: pointer; border-radius: .3rem; }
 .pfeil[hidden] { display: none; }
 .pfeil:hover { background: var(--flaeche); color: var(--marke); }
 /* Gedrückt zeigt Fläche und Umriss, nicht nur die Farbe; der Umriss bleibt auch im Kontrastmodus (research/2026-11-21-modern-web-guidance, CSS B11) */
 .pfeil[aria-pressed="true"] { color: var(--marke); background: var(--flaeche); outline: 1px solid currentColor; outline-offset: -1px; }
 .pfeil:focus-visible { outline: 2px solid var(--marke); outline-offset: 1px; }
+.knopf:focus-visible, .mod button:focus-visible, .formular button:focus-visible { outline: 2px solid var(--marke); outline-offset: 2px; }
 .thema { display: flex; gap: .6rem; align-items: flex-start; }
 .thema > div:last-child { min-width: 0; }
 @media (max-width: 34rem) {
